@@ -1,0 +1,1 @@
+# No third-party packages: the app uses only Python's standard library.

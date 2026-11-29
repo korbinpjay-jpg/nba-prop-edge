@@ -1,0 +1,21 @@
+# Render Blueprint: creates the web service and its persistent disk in one step.
+services:
+  - type: web
+    name: nba-prop-edge
+    runtime: python
+    plan: starter            # paid plan needed for the persistent disk (free instances can't have one)
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DATA_DIR          # tracked picks, settings and caches live on the disk below
+        value: /var/data
+      - key: APP_PASSWORD      # you type this in Render's dashboard; never commit it
+        sync: false
+      - key: ODDS_API_KEY      # same: entered in the dashboard, not stored in the repo
+        sync: false
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1

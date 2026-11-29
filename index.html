@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA Prop Edge</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#15181d; --muted:#5d6673; --line:#e2e5ea;
+  --accent:#2457d6; --good:#13804a; --goodbg:#e4f4ea; --bad:#b42318; --badbg:#fbe9e7;
+  --warn:#8a5a00; --warnbg:#fdf3dc; --bar:#c7d2e6; --barhit:#2457d6;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0f1115;--panel:#171a20;--ink:#e8eaee;--muted:#9aa3af;--line:#2a2f38;
+    --accent:#6f9bff;--good:#4cc985;--goodbg:#15301f;--bad:#ff7b6b;--badbg:#3a1a16;
+    --warn:#f0b54a;--warnbg:#33270f;--bar:#3a4252;--barhit:#6f9bff;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+h1{font-size:18px;margin:0 12px 0 0}
+nav button{background:none;border:0;color:var(--muted);font:inherit;padding:6px 10px;border-radius:6px;cursor:pointer}
+nav button.on{background:var(--bg);color:var(--ink);font-weight:600}
+main{max-width:1280px;margin:0 auto;padding:16px 20px 60px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+label{color:var(--muted);font-size:13px}
+select,input[type=number],input[type=text],input[type=password]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+input[type=number]{width:74px}
+button.btn{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;border-radius:6px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.small{padding:2px 8px;font-size:12px}
+.muted{color:var(--muted)} .tiny{font-size:12px}
+.notice{border-radius:8px;padding:10px 12px;margin-bottom:14px;background:var(--warnbg);color:var(--warn)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;cursor:pointer;user-select:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.side{font-weight:700;font-size:12px;padding:2px 7px;border-radius:4px}
+.more{background:var(--goodbg);color:var(--good)} .less{background:var(--badbg);color:var(--bad)}
+.edge-pos{color:var(--good);font-weight:600} .edge-neg{color:var(--muted)}
+.player{font-weight:600} .sub{font-size:12px;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:28px}
+.bars i{display:block;width:6px;background:var(--bar);border-radius:1px}
+.bars i.hit{background:var(--barhit)}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.pp{border-color:var(--accent);color:var(--accent)}
+.tag.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.tag.up{color:var(--good);border-color:transparent;background:var(--goodbg);cursor:help}
+.tag.down{color:var(--bad);border-color:transparent;background:var(--badbg);cursor:help}
+.lineinput{width:64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:var(--bg);border-radius:8px;padding:10px 12px}
+.stat b{display:block;font-size:20px}
+.hidden{display:none}
+/* ---- pick'em view ---- */
+.pk-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:900px){.pk-layout{grid-template-columns:1fr}.slip{position:static!important}}
+.pk-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 12px;border-radius:999px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pk-search{margin-left:auto;width:170px}
+.pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;position:relative}
+.card.picked{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.card .top{display:flex;gap:10px;align-items:center}
+.card img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--bg);flex:none}
+.card .nm{font-weight:700;line-height:1.2}
+.card .gm{font-size:11px;color:var(--muted)}
+.card .ln{text-align:center;margin-top:2px}
+.card .ln b{font-size:26px;display:block;line-height:1.1}
+.card .ln span{font-size:12px;color:var(--muted)}
+.edgebadge{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}
+.edgebadge.pos{background:var(--goodbg);color:var(--good)} .edgebadge.neg{background:var(--bg);color:var(--muted)}
+.ml{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ml button{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 4px;cursor:pointer;line-height:1.2}
+.ml button small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.ml button.rec{border-color:var(--good)}
+.ml button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.ml button.sel small{color:#fff}
+.card .meta{display:flex;flex-wrap:wrap;gap:4px}
+.slip{position:sticky;top:76px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.slip-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.leg{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.leg img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--bg)}
+.leg .x{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
+.etypes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.etype{border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;background:var(--bg)}
+.etype.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.etype b{display:block}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
+.reccard{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.reccard .rl{font-size:13px;padding:2px 0}
+.reccard .rh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+footer{max-width:1280px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>NBA Prop Edge</h1>
+  <nav>
+    <button data-tab="picks" class="on">Picks</button>
+    <button data-tab="board">Table</button>
+    <button data-tab="tracker">Tracker</button>
+    <button data-tab="backtest">Backtest</button>
+    <button data-tab="settings">Settings</button>
+    <button data-tab="how">How it works</button>
+  </nav>
+  <span id="status" class="muted tiny" style="margin-left:auto"></span>
+</header>
+
+<main>
+<div id="keynotice" class="notice hidden">
+  No Odds API key yet. Get a free key at <b>the-odds-api.com</b>, then paste it in <a href="#" data-goto="settings">Settings</a>.
+  Meanwhile, <a href="#" id="demolink">load demo mode</a> (real ESPN stats, made-up lines).
+</div>
+<!-- ============================== PICKS (pick'em view) -->
+<section id="tab-picks">
+  <div class="pk-layout">
+    <div class="pk-main">
+      <div class="pk-toolbar">
+        <div class="chips" id="pkchips"></div>
+        <input type="text" id="pkq" placeholder="Search player" class="pk-search">
+        <label class="tiny"><input type="checkbox" id="pkonly" checked> Only +edge</label>
+        <button class="btn small" id="pkforce">Pull new lines</button>
+      </div>
+      <div class="tiny muted" id="pkmeta" style="margin:-4px 2px 10px"></div>
+
+      <div class="panel" id="recpanel">
+        <div class="row"><b>Recommended entries</b><span class="tiny muted" id="recnote">2–4 picks, at least 2 teams, ranked by expected return</span></div>
+        <div id="recs" class="recs"></div>
+      </div>
+
+      <div id="pkgrid" class="pkgrid"></div>
+      <div id="pkempty" class="muted" style="padding:20px;text-align:center"></div>
+    </div>
+
+    <aside class="slip" id="slip">
+      <div class="slip-head"><b>Your entry</b><span class="tiny muted" id="slipcount">0/4</span></div>
+      <div id="sliplegs"></div>
+      <div id="slipbody"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================== BOARD (table view) -->
+<section id="tab-board" class="hidden">
+  <div class="panel">
+    <div class="row">
+      <label>Entry type
+        <select id="entry"></select>
+      </label>
+      <span class="muted tiny">Break-even per pick: <b id="be"></b></span>
+      <label>Model weight
+        <input type="number" id="wm" min="0" max="1" step="0.05" value="0.30">
+      </label>
+      <label><input type="checkbox" id="onlyedge" checked> Only picks above break-even</label>
+      <label>Stat
+        <select id="mfilter"><option value="">All</option></select>
+      </label>
+      <label>Search <input type="text" id="q" placeholder="player" style="width:130px"></label>
+      <span style="margin-left:auto"></span>
+      <button class="btn" id="refresh">Refresh (cached)</button>
+      <button class="btn primary" id="force">Pull new lines</button>
+    </div>
+    <div class="tiny muted" style="margin-top:8px" id="boardmeta"></div>
+  </div>
+
+  <div class="panel hidden" id="builder">
+    <div class="row">
+      <b>Entry builder</b>
+      <span id="bsummary" class="muted"></span>
+      <span style="margin-left:auto"></span>
+      <button class="btn small" id="btrack">Track these picks</button>
+      <button class="btn small" id="bclear">Clear</button>
+    </div>
+    <div id="bwarn" class="tiny" style="margin-top:6px;color:var(--warn)"></div>
+  </div>
+
+  <div class="panel tablewrap">
+    <table id="board">
+      <thead><tr>
+        <th></th>
+        <th data-sort="player">Player</th>
+        <th>Pick</th>
+        <th class="num">Line</th>
+        <th class="num" data-sort="p" title="Blended probability your side hits (pushes excluded)">Hit %</th>
+        <th class="num" data-sort="edge" title="Hit % minus the break-even for the selected entry type">Edge</th>
+        <th class="num" title="De-vigged sportsbook consensus at this line">Books</th>
+        <th class="num" title="Stats model alone">Model</th>
+        <th class="num" title="How often the side hit in the last 10 games at this line">L10</th>
+        <th>Last 10 (newest right)</th>
+        <th class="num" title="Minutes: last 5 / season">Min</th>
+        <th>Game</th>
+        <th></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="empty" class="muted" style="padding:20px;text-align:center"></div>
+  </div>
+</section>
+
+<!-- ============================== TRACKER -->
+<section id="tab-tracker" class="hidden">
+  <div class="panel">
+    <div class="grid" id="tstats"></div>
+    <p class="tiny muted" id="tnote" style="margin-bottom:0"></p>
+  </div>
+  <div class="panel tablewrap">
+    <b>Calibration</b> <span class="tiny muted">— do picks the app called 60% actually hit about 60%?</span>
+    <table id="calib" style="margin-top:8px"><thead><tr>
+      <th>Predicted</th><th class="num">Picks</th><th class="num">Avg predicted</th><th class="num">Actual hit rate</th>
+    </tr></thead><tbody></tbody></table>
+  </div>
+  <div class="panel tablewrap">
+    <table id="picks"><thead><tr>
+      <th>Added</th><th>Player</th><th>Pick</th><th class="num">Line</th><th class="num">Hit %</th>
+      <th class="num">Actual</th><th>Result</th><th></th>
+    </tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<!-- ============================== BACKTEST -->
+<section id="tab-backtest" class="hidden">
+  <div class="panel">
+    <div class="row">
+      <b>Walk-forward backtest</b>
+      <span class="muted tiny" id="btstatus"></span>
+      <span style="margin-left:auto"></span>
+      <button class="btn primary" id="btrun">Run backtest</button>
+    </div>
+    <p class="tiny muted" style="margin-bottom:0">Replays every past game of every player the app has seen, this season and last. Each projection uses only what was known before tip-off: earlier games and opponent stats as of that date. Historical prop lines aren't available on the free Odds API plan, so each game is scored at a stand-in line, the half-point just above the player's pre-game average. That tests whether the model's <b>probabilities are accurate</b>, not whether it beats real lines. Injuries and Vegas lines from the past aren't available either, so those two adjustments aren't tested here.</p>
+  </div>
+  <div id="btresults"></div>
+</section>
+
+<!-- ============================== SETTINGS -->
+<section id="tab-settings" class="hidden">
+  <div class="panel">
+    <p><b>The Odds API key</b> <span class="muted tiny" id="keystate"></span></p>
+    <div class="row">
+      <input type="password" id="apikey" placeholder="paste your key" style="width:320px" autocomplete="off">
+      <button class="btn primary" id="savekey">Save key</button>
+    </div>
+    <p class="tiny muted">Stored only on this computer in <code>data/config.json</code>. Free tier: 500 credits/month.</p>
+  </div>
+  <div class="panel">
+    <p><b>Markets to pull</b></p>
+    <div class="row" id="mkts"></div>
+    <p><label><input type="checkbox" id="dfs"> Include DFS sites (adds PrizePicks' own lines when the API carries them; doubles the cost)</label></p>
+    <p><label>Games starting within the next <input type="number" id="hours" min="1" max="96"> hours</label></p>
+    <p class="tiny muted" id="cost"></p>
+    <button class="btn primary" id="savecfg">Save settings</button>
+  </div>
+  <div class="panel">
+    <p><b>Bankroll</b> <span class="tiny muted">— money set aside for this and nothing else (never rent, bills or borrowed money)</span></p>
+    <div class="row">
+      <label>Bankroll $ <input type="number" id="brAmount" min="0" step="10"></label>
+      <label>Kelly fraction <input type="number" id="brKelly" min="0" max="1" step="0.05"></label>
+      <label>Max per entry % <input type="number" id="brCap" min="0" max="10" step="0.5"></label>
+    </div>
+    <p class="tiny muted">Suggested stakes use fractional Kelly, which assumes the app's probabilities are right. They're only estimates, so ¼ Kelly with a 2% cap is the default. A 50% drawdown needs a 100% gain to recover.</p>
+  </div>
+  <div class="panel">
+    <p><b>Payouts</b> <span class="tiny muted">— PrizePicks payouts vary by state and change over time. Check yours in the app and edit here.</span></p>
+    <div id="payouts"></div>
+    <button class="btn" id="resetpay">Reset to defaults</button>
+  </div>
+</section>
+
+<!-- ============================== HOW -->
+<section id="tab-how" class="hidden">
+  <div class="panel" style="max-width:820px">
+    <h3 style="margin-top:0">What the numbers mean</h3>
+    <p><b>Books</b> takes every sportsbook's Over/Under prices at the consensus line, removes the vig from each (proportional method) and averages them. Sportsbook prices are the best publicly available estimate, so they get most of the weight.</p>
+    <p><b>Model</b> starts from a <b>base</b> projection built from the player's ESPN game log. Recent games count more (half-life of 10 games), and the number is pulled toward last season while this season's sample is small. That's regression to the mean, done Bayesian-style. It then multiplies in tonight's adjustments. Each one is shrunk by its sample size and capped, and they're shown as green and red chips on each row (hover for detail):</p>
+    <ul>
+      <li><b>Minutes:</b> projected minutes (60% last 5 games, 40% season) vs. the minutes behind the base. Role changes show up here first.</li>
+      <li><b>Teammate out:</b> uses ESPN's injury report. For each teammate ruled OUT who plays 18+ minutes, it compares this player's numbers in games that teammate missed. With few such games, it falls back to a prior: about 40% of the missing player's share of team production gets redistributed.</li>
+      <li><b>Matchup:</b> what the opponent allows in points, rebounds, assists and threes vs. league average, from every box score this season, shrunk for sample size. For points, the Vegas implied team total (from the game spread and total) replaces it, because that already prices pace and defense.</li>
+      <li><b>Blowout risk:</b> spreads of 9+ cut starters' expected minutes.</li>
+      <li><b>Home/Away:</b> the player's own split over two seasons, heavily shrunk and capped at ±5%.</li>
+      <li><b>Back-to-back:</b> −2.5% on points, −1.5% on other stats.</li>
+      <li><b>Own injury:</b> players ruled OUT are removed. Day-To-Day and returning players are tagged and get a wider spread of outcomes.</li>
+    </ul>
+    <p>Points and combo stats use a normal distribution. Counting stats (rebounds, assists, threes, etc.) use a negative binomial, which allows for more spread than a Poisson.</p>
+    <p><b>Hit %</b> = model weight × Model + (1 − model weight) × Books. The model's weight shrinks further when the player has played fewer than 10 games. When PrizePicks' line differs from the book line, the book probability is moved by however much the model says that line gap is worth.</p>
+    <p><b>Edge</b> = Hit % − break-even for the entry you selected. Positive edge means the estimate beats the payout. It is still an estimate, and it can be wrong.</p>
+    <p><b>Entry builder</b> simulates 20,000 entries with correlated legs. Teammates' correlation is measured from the games they played together. Opposing players in one game get a small assumed positive correlation. Over/under on the same stat pulls opposite ways. It then suggests a fractional-Kelly stake from your bankroll settings.</p>
+    <p><b>Line movement:</b> each row shows the line when the app first saw it if it has since moved. Tracked picks record the last price before tip-off for closing line value.</p>
+    <h3>What it still can't know</h3>
+    <ul>
+      <li><b>News after ESPN's injury report updates:</b> late scratches and surprise minutes limits. The sportsbook prices usually catch these first, which is one reason they carry most of the weight.</li>
+      <li><b>Goblins and demons:</b> neither the Odds API nor ESPN says which PrizePicks lines are goblins or demons, or what they pay. Price those yourself.</li>
+      <li><b>Player tracking data</b> (shot quality, potential assists, defensive matchups). It isn't available for free.</li>
+      <li><b>Coaching, motivation, chemistry, referees:</b> the guide notes these are hard to measure reliably, so the app doesn't guess at them.</li>
+      <li><b>Double counting:</b> adjustments can overlap (for example, minutes rising <i>because</i> a teammate is out). The caps limit this but don't remove it.</li>
+    </ul>
+    <h3>Judge it with the tracker, not your gut</h3>
+    <p>Track every pick you play. Picks are settled automatically from ESPN box scores. After about 300 settled picks, the calibration table shows whether the app's percentages hold up. Before that, any result, good or bad, is mostly noise.</p>
+  </div>
+</section>
+</main>
+<footer>Estimates, not guarantees. Only play money you can afford to lose. Need help? 1-800-GAMBLER.</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const pct = x => x == null ? "—" : (x*100).toFixed(1) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch{return d;} },
+                set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} } };
+
+// ---------------------------------------------------------- payouts / break-even
+const DEFAULT_PAYOUTS = {
+  "power2":{name:"2-Pick Power",n:2,pay:[3]},
+  "power3":{name:"3-Pick Power",n:3,pay:[5]},
+  "power4":{name:"4-Pick Power",n:4,pay:[10]},
+  "power5":{name:"5-Pick Power",n:5,pay:[20]},
+  "power6":{name:"6-Pick Power",n:6,pay:[37.5]},
+  "flex3":{name:"3-Pick Flex",n:3,pay:[3,1]},
+  "flex4":{name:"4-Pick Flex",n:4,pay:[6,1.5]},
+  "flex5":{name:"5-Pick Flex",n:5,pay:[10,2,0.4]},
+  "flex6":{name:"6-Pick Flex",n:6,pay:[25,2,0.4]},
+};
+let PAYOUTS = store.get("payouts", null) || JSON.parse(JSON.stringify(DEFAULT_PAYOUTS));
+function choose(n,k){ let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return r; }
+function entryEV(e, ps){ // ps: array of per-leg probabilities (independence assumed)
+  const n = ps.length; // probability of exactly k misses via DP
+  let dist = [1];
+  for (const p of ps){ const nd = new Array(dist.length+1).fill(0);
+    dist.forEach((v,k)=>{ nd[k]+=v*p; nd[k+1]+=v*(1-p); }); dist = nd; }
+  return e.pay.reduce((s,m,k)=> s + (dist[k]||0)*m, 0);
+}
+function breakeven(e){
+  let lo=0.3, hi=0.95;
+  for (let i=0;i<60;i++){ const mid=(lo+hi)/2;
+    if (entryEV(e, new Array(e.n).fill(mid)) < 1) lo=mid; else hi=mid; }
+  return (lo+hi)/2;
+}
+
+// ---------------------------------------------------------- distributions
+function erf(x){ const s=Math.sign(x); x=Math.abs(x);
+  const t=1/(1+0.3275911*x);
+  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return s*y; }
+const Phi = z => 0.5*(1+erf(z/Math.SQRT2));
+function countPmf(mu, v, kmax){ // negative binomial (or Poisson if no overdispersion)
+  const out=[];
+  if (v <= mu*1.0001){ let p=Math.exp(-mu); for(let k=0;k<=kmax;k++){ out.push(p); p*=mu/(k+1);} return out; }
+  const r = mu*mu/(v-mu), q = r/(r+mu);
+  let p = Math.pow(q, r);
+  for (let k=0;k<=kmax;k++){ out.push(p); p *= (k+r)/(k+1)*(1-q); }
+  return out;
+}
+// returns {over, push} for "stat > line"
+function modelProb(m, line){
+  const f = Math.floor(line), integer = Math.abs(line-f) < 1e-9;
+  if (m.dist === "normal"){
+    const sd = Math.sqrt(m.var);
+    const over = 1 - Phi((f + 0.5 - m.mu)/sd);
+    const push = integer ? Phi((f+0.5-m.mu)/sd) - Phi((f-0.5-m.mu)/sd) : 0;
+    return {over, push};
+  }
+  const pmf = countPmf(m.mu, m.var, Math.max(f+1, Math.ceil(m.mu*6+20)));
+  let cdf = 0; for (let k=0;k<=f && k<pmf.length;k++) cdf += pmf[k];
+  return {over: Math.max(0, 1-cdf), push: integer ? (pmf[f]||0) : 0};
+}
+const clamp = (x,a,b)=>Math.min(b,Math.max(a,x));
+
+// ---------------------------------------------------------- state
+let BOARD = null, ROWS = [], sortKey = "edge", sortDir = -1;
+let overrides = store.get("overrides", {});
+let selected = new Set();
+let CFG = null;
+let CAL_SLOPE = null; // from the latest backtest
+
+function evalRow(r){
+  const wm = clamp(parseFloat($("#wm").value)||0, 0, 1);
+  const line = overrides[rowKey(r)] ?? r.pp_line ?? r.book_line;
+  const mAt = modelProb(r.model, line), mBook = modelProb(r.model, r.book_line);
+  // backtest calibration: shrink the stats model's probabilities by the slope fitted on past games
+  const calib = p => { if (!CAL_SLOPE) return p; const q = clamp(p, 1e-4, 1-1e-4);
+    return 1/(1+Math.exp(-CAL_SLOPE*Math.log(q/(1-q)))); };
+  const condOver = x => calib(x.over / Math.max(1e-9, 1 - x.push));
+  const modelOver = condOver(mAt);
+  let bookOver = null;
+  if (r.n_books > 0 && r.market_over != null)
+    bookOver = clamp(r.market_over + (modelOver - condOver(mBook)), 0.01, 0.99);
+  const wEff = bookOver == null ? 1 : wm * Math.min(1, r.model.n_eff/10);
+  const over = bookOver == null ? modelOver : wEff*modelOver + (1-wEff)*bookOver;
+  const side = over >= 0.5 ? "over" : "under";
+  const p = side === "over" ? over : 1-over;
+  const vals = r.model.last10;
+  const hits = vals.filter(v => side==="over" ? v>line : v<line).length;
+  return {line, side, p, overP: over, modelSide: side==="over"?modelOver:1-modelOver,
+          bookSide: bookOver==null?null:(side==="over"?bookOver:1-bookOver),
+          l10: vals.length ? hits/vals.length : null, l10n: vals.length};
+}
+const rowKey = r => `${r.event_id}|${r.player}|${r.market}`;
+
+// ---------------------------------------------------------- rendering
+function currentEntry(){ return PAYOUTS[$("#entry").value] || PAYOUTS.power2; }
+function renderBoard(){
+  if (!BOARD) return;
+  const be = breakeven(currentEntry());
+  $("#be").textContent = pct(be);
+  const q = $("#q").value.trim().toLowerCase(), mf = $("#mfilter").value, only = $("#onlyedge").checked;
+  ROWS = BOARD.rows.map(r => { const e = evalRow(r); return {...r, ...e, edge: e.p - be}; })
+    .filter(r => (!q || r.player.toLowerCase().includes(q)) && (!mf || r.market===mf) && (!only || r.edge>0));
+  ROWS.sort((a,b)=> sortKey==="player" ? sortDir*a.player.localeCompare(b.player)*-1 : sortDir*(a[sortKey]-b[sortKey]));
+  const tb = $("#board tbody"); tb.innerHTML = "";
+  for (const r of ROWS){
+    const k = rowKey(r), m = r.model;
+    const max = Math.max(...m.last10, r.line, 1);
+    const bars = [...m.last10].reverse().map(v => {
+      const hit = r.side==="over" ? v>r.line : v<r.line;
+      return `<i class="${hit?"hit":""}" style="height:${Math.max(2, v/max*28)}px" title="${v}"></i>`; }).join("");
+    const minDrop = m.min_l5!=null && m.min_season!=null && m.min_l5 < m.min_season - 4;
+    const stale = m.last_game && (Date.now() - Date.parse(m.last_game)) > 6*864e5;
+    const moved = r.opened_line!=null && r.opened_line !== r.book_line;
+    const tags = [
+      r.pp_line!=null && overrides[k]==null ? `<span class="tag pp">PrizePicks line</span>` :
+        overrides[k]!=null ? `<span class="tag">your line</span>` : `<span class="tag">book line</span>`,
+      r.injury_status ? `<span class="tag warn" title="${esc(m.flags.join(" | "))}">${esc(r.injury_status)}</span>` : "",
+      m.n_cur < 8 ? `<span class="tag warn">${m.n_cur} games</span>` : "",
+      minDrop ? `<span class="tag warn">minutes down</span>` : "",
+      stale ? `<span class="tag warn" title="${esc(m.flags.join(" | "))}">no game in 6+ days</span>` : "",
+      moved ? `<span class="tag" title="Book line when first pulled vs now">opened ${r.opened_line} → ${r.book_line}</span>` : "",
+    ].join(" ");
+    const adjChips = m.adjustments.map(a => {
+      const pctTxt = ((a.factor-1)*100).toFixed(1);
+      return `<span class="tag ${a.factor>1?"up":"down"}" title="${esc(a.detail)}">${esc(a.kind)} ${a.factor>1?"+":""}${pctTxt}%</span>`;
+    }).join(" ");
+    const envTxt = r.game_total ? ` · total ${r.game_total}, spread ${r.team_spread>0?"+":""}${r.team_spread}` : "";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input type="checkbox" ${selected.has(k)?"checked":""} data-sel="${esc(k)}" title="Add to entry builder"></td>
+      <td><div class="player">${esc(r.player)}</div>
+        <div class="sub">${esc(r.label)} · avg ${m.season_avg ?? "—"} · L5 ${m.l5_avg ?? "—"} · projected <b>${m.mu.toFixed(1)}</b> (base ${m.mu_base.toFixed(1)})</div>
+        <div>${tags}</div>${adjChips ? `<div style="margin-top:3px">${adjChips}</div>` : ""}</td>
+      <td><span class="side ${r.side==="over"?"more":"less"}">${r.side==="over"?"MORE":"LESS"}</span></td>
+      <td class="num"><input class="lineinput" type="number" step="0.5" value="${r.line}" data-line="${esc(k)}" title="Type the PrizePicks line if it differs"></td>
+      <td class="num"><b>${pct(r.p)}</b></td>
+      <td class="num ${r.edge>0?"edge-pos":"edge-neg"}">${(r.edge>0?"+":"")+(r.edge*100).toFixed(1)}</td>
+      <td class="num">${pct(r.bookSide)}<div class="sub">${r.n_books} books</div></td>
+      <td class="num">${pct(r.modelSide)}</td>
+      <td class="num">${r.l10==null?"—":Math.round(r.l10*r.l10n)+"/"+r.l10n}</td>
+      <td><div class="bars">${bars}</div></td>
+      <td class="num">${m.min_l5 ?? "—"}<div class="sub">${m.min_season ?? "—"}</div></td>
+      <td><div class="sub">${esc(r.game)}</div><div class="sub">${new Date(r.commence).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}${envTxt}</div></td>
+      <td><button class="btn small" data-track="${esc(k)}">Track</button></td>`;
+    tb.appendChild(tr);
+  }
+  $("#empty").textContent = ROWS.length ? "" :
+    (BOARD.rows.length ? "Nothing beats the break-even for this entry type right now. That's common, and it's the honest answer." : "No props loaded.");
+  renderBuilder();
+}
+
+function renderBuilder(){
+  const picks = [...selected].map(k => {
+    const r = BOARD.rows.find(x => rowKey(x)===k); return r ? {...r, ...evalRow(r)} : null; }).filter(Boolean);
+  $("#builder").classList.toggle("hidden", picks.length===0);
+  if (!picks.length) return;
+  const n = picks.length;
+  const {rho, notes} = correlationMatrix(picks);
+  const sim = simulateMisses(picks.map(p=>p.p), rho, 20000);
+  const fitting = Object.entries(PAYOUTS).filter(([,e]) => e.n===n);
+  const BR = bankroll();
+  const parts = fitting.map(([,e]) => {
+    // expected return and Kelly stake from the simulated miss distribution
+    let ev = 0, m2 = 0;
+    sim.forEach((pr,k)=>{ const R = e.pay[k]||0; ev += pr*R; m2 += pr*(R-1)*(R-1); });
+    const kelly = ev > 1 ? (ev-1)/m2 : 0;
+    const stake = Math.min(BR.amount*BR.kelly*kelly, BR.amount*BR.cap/100);
+    return `<div>${e.name}: return <b>${ev.toFixed(3)}</b> per $1 (${ev>=1?"+":""}${((ev-1)*100).toFixed(1)}%) · ` +
+      (ev > 1 ? `suggested stake <b>$${stake.toFixed(2)}</b>` : `<span style="color:var(--bad)">negative EV: don't play</span>`) + `</div>`;
+  });
+  $("#bsummary").innerHTML = `${n} pick${n>1?"s":""} · all hit ${pct(sim[0])} (correlation-adjusted)` +
+    (parts.length ? parts.join("") : "<div>PrizePicks entries take 2–6 picks</div>");
+  const players = picks.map(p=>p.player);
+  const warn = [...notes];
+  if (new Set(players).size < players.length) warn.push("Same player twice: PrizePicks won't allow it.");
+  $("#bwarn").textContent = warn.join(" ");
+}
+
+// correlation between legs: same team -> measured from games both played; opponents in one game -> small pace effect
+function correlationMatrix(picks){
+  const n = picks.length, rho = [...Array(n)].map((_,i)=>[...Array(n)].map((_,j)=>i===j?1:0)), notes = [];
+  const scoring = mk => /points|rebounds|assists|threes/.test(mk);
+  for (let i=0;i<n;i++) for (let j=i+1;j<n;j++){
+    const a = picks[i], b = picks[j];
+    if (a.event_id !== b.event_id) continue;
+    let r = 0;
+    if (a.model.team_id && a.model.team_id === b.model.team_id){
+      const ids = Object.keys(a.model.by_game).filter(id => id in b.model.by_game);
+      if (ids.length >= 6){
+        const x = ids.map(id=>a.model.by_game[id]), y = ids.map(id=>b.model.by_game[id]);
+        const mx = x.reduce((s,v)=>s+v,0)/x.length, my = y.reduce((s,v)=>s+v,0)/y.length;
+        let sxy=0,sxx=0,syy=0; x.forEach((v,k)=>{ sxy+=(v-mx)*(y[k]-my); sxx+=(v-mx)**2; syy+=(y[k]-my)**2; });
+        const raw = sxx&&syy ? sxy/Math.sqrt(sxx*syy) : 0;
+        r = raw * ids.length/(ids.length+15);
+        notes.push(`${a.player} & ${b.player}: teammates, measured correlation ${raw.toFixed(2)} over ${ids.length} games (used ${r.toFixed(2)}).`);
+      } else if (a.player === b.player) r = 0.5;
+    } else if (scoring(a.market) && scoring(b.market)){
+      r = 0.05; notes.push(`${a.player} & ${b.player}: same game, assumed small positive correlation (pace).`);
+    }
+    if (a.side !== b.side) r = -r; // an over and an under on correlated stats pull opposite ways
+    rho[i][j] = rho[j][i] = r;
+  }
+  return {rho, notes};
+}
+function cholesky(A){
+  const n=A.length; for (let tries=0; tries<6; tries++){
+    const L=[...Array(n)].map(()=>new Array(n).fill(0)); let ok=true;
+    for (let i=0;i<n&&ok;i++) for (let j=0;j<=i;j++){
+      let s=A[i][j]; for (let k=0;k<j;k++) s-=L[i][k]*L[j][k];
+      if (i===j){ if (s<=1e-9){ ok=false; break; } L[i][i]=Math.sqrt(s); } else L[i][j]=s/L[j][j];
+    }
+    if (ok) return L;
+    A = A.map((row,i)=>row.map((v,j)=>i===j?1:v*0.5)); // shrink until positive-definite
+  }
+  return A.map((row,i)=>row.map((_,j)=>i===j?1:0));
+}
+function invPhi(p){ // Acklam approximation
+  const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],
+        b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],
+        c=[-0.00778489400243029,-0.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],
+        d=[0.00778469570904146,0.32246712907004,2.445134137143,3.75440866190742];
+  const pl=0.02425; let q,r;
+  if (p<pl){ q=Math.sqrt(-2*Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  if (p>1-pl){ q=Math.sqrt(-2*Math.log(1-p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  q=p-0.5; r=q*q; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+function simulateMisses(ps, rho, N){ // Gaussian copula Monte Carlo -> P(exactly k misses)
+  const n = ps.length, L = cholesky(rho), th = ps.map(invPhi), out = new Array(n+1).fill(0);
+  const e = new Array(n);
+  for (let s=0;s<N;s++){
+    for (let i=0;i<n;i++){ // Box-Muller
+      e[i] = Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random()); }
+    let miss = 0;
+    for (let i=0;i<n;i++){ let z=0; for (let k=0;k<=i;k++) z+=L[i][k]*e[k]; if (z > th[i]) miss++; }
+    out[miss]++;
+  }
+  return out.map(c=>c/N);
+}
+function bankroll(){ return store.get("bankroll", {amount:200, kelly:0.25, cap:2}); }
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(()=>({error:"bad response"}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+async function loadBoard(mode){
+  $("#status").textContent = "Loading… (first load pulls every player's game log, ~20s)";
+  try{
+    BOARD = await api("/api/board" + (mode==="force"?"?force=1":mode==="demo"?"?demo=1":""));
+    BOARD.allCount = BOARD.rows.length;
+    if (BOARD.has_pp) BOARD.rows = BOARD.rows.filter(r => r.pp_line != null); // PrizePicks lines only
+    const t = BOARD.fetched ? new Date(BOARD.fetched*1000).toLocaleTimeString() : "";
+    $("#boardmeta").innerHTML = (BOARD.demo ? "<b>DEMO MODE: real stats, made-up lines. Don't play these.</b> " : "") +
+      `${BOARD.rows.length} props · lines pulled ${t}` +
+      (CAL_SLOPE ? ` · model calibrated by backtest (slope ${CAL_SLOPE.toFixed(2)})` : " · run the Backtest to calibrate the model") +
+      (BOARD.remaining!=null ? ` · ${BOARD.remaining} API credits left` : "") +
+      (BOARD.demo ? "" : (BOARD.has_pp ? " · PrizePicks lines included" : " · PrizePicks lines not in feed, so these are book lines. Type the PrizePicks line into a row if it differs.")) +
+      (BOARD.demo || BOARD.has_game_lines ? "" : " · no game spreads/totals, so matchup uses ESPN defense only") +
+      (BOARD.ruled_out && BOARD.ruled_out.length ? ` · <span title="${esc(BOARD.ruled_out.join(", "))}"><b>${BOARD.ruled_out.length} removed: ruled OUT</b></span>` : "") +
+      (BOARD.errors.length ? ` · <span title="${esc(BOARD.errors.join("\n"))}">${BOARD.errors.length} warnings</span>` : "");
+    const mk = [...new Set(BOARD.rows.map(r=>r.market))];
+    $("#mfilter").innerHTML = `<option value="">All</option>` + mk.map(m=>`<option value="${m}">${esc(BOARD.rows.find(r=>r.market===m).label)}</option>`).join("");
+    $("#status").textContent = "";
+    $("#pkmeta").innerHTML = (BOARD.demo ? "<b>DEMO MODE: made-up lines.</b> " : "") +
+      (BOARD.has_pp ? `${BOARD.rows.length} PrizePicks props` : (BOARD.demo ? "" : "<b>The feed has no PrizePicks lines right now, so these are sportsbook lines.</b> ")) +
+      (BOARD.fetched ? ` · updated ${t}` : "") + (BOARD.remaining!=null ? ` · ${BOARD.remaining} credits left` : "") +
+      (CAL_SLOPE ? " · calibrated" : "");
+    renderBoard();
+    renderPicks();
+  }catch(e){ $("#status").textContent = "Error: " + e.message; }
+}
+
+// ---------------------------------------------------------- pick'em view
+const MAX_LEGS = 4;
+let SLIP = [];            // [{key, side}]
+let SLIP_TYPE = null;     // chosen entry key
+let PK_STAT = "";
+const headshot = id => `https://a.espncdn.com/i/headshots/nba/players/full/${id}.png`;
+const short = g => g.includes(" @ ") ? g.split(" @ ").map(t => t.split(" ").pop()).join(" @ ") : g;
+const findRow = k => BOARD && BOARD.rows.find(r => rowKey(r)===k);
+const sideP = (e, side) => side==="over" ? e.overP : 1 - e.overP;
+
+function pkRows(){
+  if (!BOARD) return [];
+  const be = breakeven(PAYOUTS.power2);
+  return BOARD.rows.map(r => { const e = evalRow(r); return {...r, ...e, edge: e.p - be}; });
+}
+function renderPicks(){
+  if (!BOARD) return;
+  const all = pkRows();
+  const labels = [...new Map(all.map(r=>[r.market, r.label])).entries()];
+  $("#pkchips").innerHTML = [["","All"], ...labels].map(([m,l]) =>
+    `<button class="chip ${PK_STAT===m?"on":""}" data-chip="${m}">${esc(l)}</button>`).join("");
+  const q = $("#pkq").value.trim().toLowerCase(), only = $("#pkonly").checked;
+  const rows = all.filter(r => (!PK_STAT || r.market===PK_STAT) && (!q || r.player.toLowerCase().includes(q)) && (!only || r.edge > 0))
+                  .sort((a,b) => b.p - a.p);
+  $("#pkgrid").innerHTML = rows.map(r => {
+    const k = rowKey(r), inSlip = SLIP.find(s => s.key===k), m = r.model;
+    const pO = r.overP, pU = 1 - r.overP;
+    const max = Math.max(...m.last10, r.line, 1);
+    const bars = [...m.last10].reverse().map(v => `<i class="${v>r.line?"hit":""}" style="height:${Math.max(2, v/max*22)}px"></i>`).join("");
+    const tags = [
+      r.injury_status ? `<span class="tag warn" title="${esc(m.flags.join(" | "))}">${esc(r.injury_status)}</span>` : "",
+      ...m.adjustments.filter(a => Math.abs(a.factor-1) >= 0.03).map(a =>
+        `<span class="tag ${a.factor>1?"up":"down"}" title="${esc(a.detail)}">${esc(a.kind)} ${a.factor>1?"+":""}${((a.factor-1)*100).toFixed(0)}%</span>`),
+    ].join("");
+    return `<div class="card ${inSlip?"picked":""}">
+      <span class="edgebadge ${r.edge>0?"pos":"neg"}" title="Hit % minus the 57.7% break-even of a 2-pick Power">${r.edge>0?"+":""}${(r.edge*100).toFixed(1)}%</span>
+      <div class="top"><img src="${headshot(r.espn_id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+        <div><div class="nm">${esc(r.player)}</div><div class="gm">${esc(short(r.game))} · ${new Date(r.commence).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}</div></div></div>
+      <div class="ln"><b>${r.line}</b><span>${esc(r.label)} · proj ${m.mu.toFixed(1)}</span></div>
+      <div class="bars" style="height:22px;justify-content:center" title="Last 10 games (blue = over this line)">${bars}</div>
+      <div class="ml">
+        <button data-pick="${esc(k)}" data-side="under" class="${r.side==="under"?"rec":""} ${inSlip&&inSlip.side==="under"?"sel":""}">LESS<small>${pct(pU)}</small></button>
+        <button data-pick="${esc(k)}" data-side="over" class="${r.side==="over"?"rec":""} ${inSlip&&inSlip.side==="over"?"sel":""}">MORE<small>${pct(pO)}</small></button>
+      </div>
+      ${tags ? `<div class="meta">${tags}</div>` : ""}
+    </div>`;
+  }).join("");
+  $("#pkempty").textContent = rows.length ? "" : (all.length ? "Nothing above break-even with these filters. Untick \"Only +edge\" to see every line." : "No props loaded.");
+  renderSlip();
+  renderRecs(all);
+}
+
+// legs: [{row(with evalRow), side, p}] -> P(exactly k misses), correlation-aware when legs share a game
+function missDist(legs, sims){
+  const ps = legs.map(l => l.p);
+  const sameGame = new Set(legs.map(l=>l.event_id)).size < legs.length;
+  if (!sameGame){
+    let dist = [1];
+    for (const p of ps){ const nd = new Array(dist.length+1).fill(0); dist.forEach((v,k)=>{ nd[k]+=v*p; nd[k+1]+=v*(1-p); }); dist = nd; }
+    return {dist, notes: []};
+  }
+  const {rho, notes} = correlationMatrix(legs);
+  return {dist: simulateMisses(ps, rho, sims), notes};
+}
+function entryStats(e, dist){
+  let ev = 0, m2 = 0, pAny = 0;
+  dist.forEach((pr,k) => { const R = e.pay[k]||0; ev += pr*R; m2 += pr*(R-1)*(R-1); if (R>0) pAny += pr; });
+  const BR = bankroll(), kelly = ev > 1 ? (ev-1)/m2 : 0;
+  return {ev, pAny, stake: Math.min(BR.amount*BR.kelly*kelly, BR.amount*BR.cap/100)};
+}
+function typesFor(n){ return Object.entries(PAYOUTS).filter(([,e]) => e.n===n); }
+
+function renderSlip(){
+  $("#slipcount").textContent = `${SLIP.length}/${MAX_LEGS}`;
+  const legs = SLIP.map(s => { const r = findRow(s.key); if (!r) return null; const e = evalRow(r);
+    return {...r, ...e, side: s.side, p: sideP(e, s.side)}; }).filter(Boolean);
+  $("#sliplegs").innerHTML = legs.map(l => `<div class="leg">
+      <img src="${headshot(l.espn_id)}" alt="" onerror="this.style.visibility='hidden'">
+      <div><div style="font-weight:600;font-size:13px">${esc(l.player)}</div>
+      <div class="tiny"><span class="side ${l.side==="over"?"more":"less"}">${l.side==="over"?"MORE":"LESS"}</span> ${l.line} ${esc(l.label)} · ${pct(l.p)}</div></div>
+      <button class="x" data-unslip="${esc(rowKey(l))}" title="Remove">✕</button></div>`).join("") ||
+    `<p class="tiny muted">Tap MORE or LESS on a player to add them, or add a recommended entry. Up to ${MAX_LEGS} picks.</p>`;
+  if (legs.length < 2){ $("#slipbody").innerHTML = legs.length ? `<p class="tiny muted">Add at least one more pick.</p>` : ""; return; }
+  const {dist, notes} = missDist(legs, 20000);
+  const types = typesFor(legs.length);
+  const stats = types.map(([k,e]) => [k, e, entryStats(e, dist)]);
+  if (!SLIP_TYPE || !types.find(([k])=>k===SLIP_TYPE)) SLIP_TYPE = stats.reduce((a,b)=> b[2].ev > a[2].ev ? b : a)[0];
+  const cur = stats.find(([k])=>k===SLIP_TYPE);
+  const teams = new Set(legs.map(l=>l.model.team_id)).size;
+  const warn = [...notes];
+  if (teams < 2) warn.unshift("PrizePicks requires players from at least 2 different teams.");
+  $("#slipbody").innerHTML = `
+    <div class="etypes">${stats.map(([k,e,s]) => `<div class="etype ${k===SLIP_TYPE?"on":""}" data-etype="${k}">
+      <b>${e.name.replace(/^\d-Pick /,"")}</b><span class="tiny muted">${e.pay.map((m,i)=>`${i===0?"":i+" miss "}${m}x`).join(" · ")}</span>
+      <div class="tiny ${s.ev>1?"edge-pos":"edge-neg"}">${s.ev>1?"+":""}${((s.ev-1)*100).toFixed(1)}% EV</div></div>`).join("")}</div>
+    <div class="tiny">All hit: <b>${pct(dist[0])}</b> · Cash anything: <b>${pct(cur[2].pAny)}</b></div>
+    <div class="tiny">Return per $1: <b>${cur[2].ev.toFixed(3)}</b></div>
+    <div style="margin:8px 0">${cur[2].ev > 1 ? `Suggested stake: <b>$${cur[2].stake.toFixed(2)}</b> <span class="tiny muted">(set bankroll in Settings)</span>`
+      : `<span style="color:var(--bad)"><b>Negative EV.</b> The app expects this entry to lose money.</span>`}</div>
+    ${warn.length ? `<div class="tiny" style="color:var(--warn);margin-bottom:8px">${warn.map(esc).join("<br>")}</div>` : ""}
+    <div class="row"><button class="btn primary small" id="sliptrack">Track picks</button><button class="btn small" id="slipclear">Clear</button></div>`;
+}
+
+let REC_CACHE = null;
+function renderRecs(all){
+  const sig = JSON.stringify([BOARD.fetched, $("#wm").value, CAL_SLOPE, PAYOUTS, bankroll()]);
+  if (REC_CACHE && REC_CACHE.sig === sig){ $("#recs").innerHTML = REC_CACHE.html; return; }
+  // candidates: recommended side of every prop, best 14 by hit probability, one prop per player
+  const seen = new Set();
+  const cands = all.filter(r => r.p >= 0.53).sort((a,b)=>b.p-a.p).filter(r => !seen.has(r.player) && seen.add(r.player)).slice(0,14);
+  const results = [];
+  const n = cands.length;
+  const consider = idx => {
+    const legs = idx.map(i => cands[i]);
+    if (new Set(legs.map(l=>l.model.team_id)).size < 2) return;  // PrizePicks: 2+ teams
+    const {dist} = missDist(legs, 4000);
+    let best = null;
+    for (const [k,e] of typesFor(legs.length)){ const s = entryStats(e, dist); if (!best || s.ev > best.s.ev) best = {k, e, s}; }
+    if (best && best.s.ev > 1) results.push({legs, dist, ...best});
+  };
+  for (let a=0;a<n;a++) for (let b=a+1;b<n;b++){
+    consider([a,b]);
+    for (let c=b+1;c<n;c++){ consider([a,b,c]); for (let d=c+1;d<n;d++) consider([a,b,c,d]); }
+  }
+  results.sort((x,y) => y.s.ev - x.s.ev);
+  // keep variety: best 2 per entry size, and no two recommendations sharing more than one leg
+  const picked = [], perSize = {};
+  for (const r of results){
+    const sz = r.legs.length; if ((perSize[sz]||0) >= 2) continue;
+    const keys = new Set(r.legs.map(rowKey));
+    if (picked.some(p => p.legs.filter(l => keys.has(rowKey(l))).length > 1)) continue;
+    picked.push(r); perSize[sz] = (perSize[sz]||0) + 1;
+    if (picked.length >= 6) break;
+  }
+  const html = picked.length ? picked.map((r,i) => `<div class="reccard">
+      <div class="rh"><b>${esc(r.e.name)}</b><span class="edge-pos">${((r.s.ev-1)*100).toFixed(1)}% EV</span></div>
+      ${r.legs.map(l => `<div class="rl"><span class="side ${l.side==="over"?"more":"less"}">${l.side==="over"?"MORE":"LESS"}</span> ${esc(l.player)} ${l.line} ${esc(l.label)} <span class="muted tiny">${pct(l.p)}</span></div>`).join("")}
+      <div class="tiny muted" style="margin:4px 0">All hit ${pct(r.dist[0])} · cash anything ${pct(r.s.pAny)}${r.s.stake>0?` · stake $${r.s.stake.toFixed(2)}`:""}</div>
+      <button class="btn small" data-userec="${i}">Add to entry</button></div>`).join("")
+    : `<p class="tiny muted">No 2–4 pick entry has positive expected value right now. That happens often, and the honest move is to skip.</p>`;
+  REC_CACHE = {sig, html, picked};
+  $("#recs").innerHTML = html;
+}
+
+function toggleSlip(k, side){
+  const i = SLIP.findIndex(s => s.key===k);
+  if (i >= 0 && SLIP[i].side === side) SLIP.splice(i,1);
+  else if (i >= 0) SLIP[i].side = side;
+  else {
+    const r = findRow(k);
+    if (SLIP.some(s => findRow(s.key)?.player === r.player)){ $("#status").textContent = "That player is already in your entry."; return; }
+    if (SLIP.length >= MAX_LEGS){ $("#status").textContent = `Max ${MAX_LEGS} picks.`; return; }
+    SLIP.push({key:k, side});
+  }
+  SLIP_TYPE = null; renderPicks();
+}
+
+// ---------------------------------------------------------- tracker
+async function trackRows(rows, sides){
+  const be = breakeven(currentEntry());
+  for (const [i, r] of rows.entries()){
+    const e = evalRow(r);
+    const side = (sides && sides[i]) || e.side;
+    await api("/api/picks", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({player:r.player, espn_id:r.espn_id, market:r.market, side, line:e.line,
+        p:sideP(e, side), commence:r.commence, game:r.game, breakeven:be,
+        event_id:r.event_id, book_line:r.book_line, book_over:r.market_over})});
+  }
+  $("#status").textContent = `Tracked ${rows.length} pick${rows.length>1?"s":""}.`;
+}
+async function loadPicks(){
+  let picks;
+  try { picks = await api("/api/picks"); } catch(e){ $("#status").textContent = "Error: "+e.message; return; }
+  const settled = picks.filter(p => p.result==="win" || p.result==="loss");
+  const wins = settled.filter(p=>p.result==="win").length;
+  const n = settled.length;
+  const avgP = n ? settled.reduce((s,p)=>s+p.p,0)/n : null;
+  const brier = n ? settled.reduce((s,p)=>s+Math.pow(p.p-(p.result==="win"?1:0),2),0)/n : null;
+  const ci = n ? 1.96*Math.sqrt((wins/n)*(1-wins/n)/n) : null;
+  // closing line value: did the books move toward your side after you picked it?
+  const clvs = picks.filter(p => p.close_over!=null && p.book_over!=null && p.close_line===p.book_line)
+    .map(p => p.side==="over" ? p.close_over - p.book_over : p.book_over - p.close_over);
+  const clv = clvs.length ? clvs.reduce((s,v)=>s+v,0)/clvs.length : null;
+  $("#tstats").innerHTML = [
+    ["Tracked", picks.length], ["Settled", n], ["Hit rate", n?pct(wins/n):"—"],
+    ["Predicted avg", avgP==null?"—":pct(avgP)], ["Brier score", brier==null?"—":brier.toFixed(3)],
+    ["Avg CLV", clv==null?"—":((clv>0?"+":"")+(clv*100).toFixed(2)+" pts")],
+    ["Pending", picks.filter(p=>!p.result).length],
+  ].map(([k,v])=>`<div class="stat"><span class="muted tiny">${k}</span><b>${v}</b></div>`).join("");
+  $("#tnote").textContent = n ? `With ${n} settled picks, the true hit rate is somewhere around ${pct(wins/n)} ± ${(ci*100).toFixed(1)} points (95%). ` +
+    (n < 300 ? "That range is too wide to say whether the app has a real edge yet." : "") +
+    " A Brier score under 0.25 beats a coin flip. Lower is better. Avg CLV is how far the books' price moved toward your side between your pick and the last refresh before tip-off. It shows up much sooner than win rate does, but only if you refresh lines close to game time." : "Track picks from the Board. They settle automatically from ESPN box scores about 4 hours after tip-off.";
+  const bins = [[0.5,0.55],[0.55,0.6],[0.6,0.65],[0.65,0.7],[0.7,1.01]];
+  $("#calib tbody").innerHTML = bins.map(([a,b]) => {
+    const s = settled.filter(p=>p.p>=a && p.p<b);
+    if (!s.length) return `<tr><td>${Math.round(a*100)}–${b>1?"100":Math.round(b*100)}%</td><td class="num">0</td><td class="num">—</td><td class="num">—</td></tr>`;
+    const w = s.filter(p=>p.result==="win").length;
+    return `<tr><td>${Math.round(a*100)}–${b>1?"100":Math.round(b*100)}%</td><td class="num">${s.length}</td><td class="num">${pct(s.reduce((x,p)=>x+p.p,0)/s.length)}</td><td class="num">${pct(w/s.length)}</td></tr>`;
+  }).join("");
+  $("#picks tbody").innerHTML = [...picks].reverse().map(p => `<tr>
+    <td class="sub">${new Date(p.added).toLocaleDateString()}</td>
+    <td><div class="player">${esc(p.player)}</div><div class="sub">${esc(p.label)} · ${esc(p.game)}</div></td>
+    <td><span class="side ${p.side==="over"?"more":"less"}">${p.side==="over"?"MORE":"LESS"}</span></td>
+    <td class="num">${p.line}</td><td class="num">${pct(p.p)}</td>
+    <td class="num">${p.actual ?? "—"}</td>
+    <td>${p.result ? `<span class="side ${p.result==="win"?"more":p.result==="loss"?"less":""}">${p.result.toUpperCase()}</span>` : `<span class="muted tiny">pending</span>`}</td>
+    <td><button class="btn small" data-del="${p.id}">✕</button></td></tr>`).join("");
+}
+
+// ---------------------------------------------------------- settings
+async function loadConfig(){
+  CFG = await api("/api/config");
+  $("#keynotice").classList.toggle("hidden", CFG.has_key);
+  $("#keystate").textContent = CFG.has_key ? "(saved)" : "(not set)";
+  $("#mkts").innerHTML = Object.entries(CFG.all_markets).map(([k,v]) =>
+    `<label><input type="checkbox" value="${k}" ${CFG.markets.includes(k)?"checked":""}> ${esc(v)}</label>`).join("");
+  $("#dfs").checked = CFG.include_dfs; $("#hours").value = CFG.hours_ahead;
+  updateCost();
+}
+function updateCost(){
+  const m = $$("#mkts input:checked").length, r = $("#dfs").checked ? 2 : 1;
+  $("#cost").textContent = `Cost per refresh ≈ ${m*r} credits per game + 2 for spreads/totals (≈ ${m*r*10+2} on a 10-game night). Only "Pull new lines" spends credits. Reloading the page reuses lines up to 3 hours old.`;
+}
+function renderPayouts(){
+  $("#payouts").innerHTML = Object.entries(PAYOUTS).map(([k,e]) => `<div class="row" style="margin-bottom:6px">
+    <span style="width:110px">${e.name}</span>
+    ${e.pay.map((m,i)=>`<label>${i===0?"all hit":i+" miss"} <input type="number" step="0.05" value="${m}" data-pay="${k}" data-i="${i}">×</label>`).join("")}
+    <span class="tiny muted">break-even ${pct(breakeven(e))}</span></div>`).join("");
+}
+function fillEntrySelect(){
+  const cur = store.get("entry","power2");
+  $("#entry").innerHTML = Object.entries(PAYOUTS).filter(([,e])=>e.n<=MAX_LEGS).map(([k,e])=>`<option value="${k}">${e.name}</option>`).join("");
+  $("#entry").value = PAYOUTS[cur] ? cur : "power2";
+}
+
+// ---------------------------------------------------------- events
+$$("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(t){
+  $$("nav button").forEach(x=>x.classList.toggle("on", x.dataset.tab===t));
+  $$("main > section").forEach(s=>s.classList.toggle("hidden", s.id!=="tab-"+t));
+  if (t==="tracker") loadPicks();
+  if (t==="backtest") loadBacktest();
+}
+
+// ---------------------------------------------------------- backtest
+let btTimer = null;
+async function loadBacktest(){
+  let s; try { s = await api("/api/backtest"); } catch(e){ $("#btstatus").textContent = "Error: "+e.message; return; }
+  $("#btrun").disabled = s.running;
+  $("#btstatus").textContent = s.error ? "Error: " + s.error : s.running ? s.progress :
+    s.results ? `Last run ${new Date(s.results.ran_at*1000).toLocaleString()} · ${s.results.players} players · ${s.results.records.toLocaleString()} predictions · ${s.results.seconds}s` : "Not run yet.";
+  clearTimeout(btTimer);
+  if (s.running) btTimer = setTimeout(loadBacktest, 2000);
+  if (s.results){
+    renderBacktest(s.results);
+    if (s.results.calibration_slope && s.results.calibration_slope !== CAL_SLOPE){
+      CAL_SLOPE = s.results.calibration_slope; if (BOARD) loadBoard(); }
+  }
+}
+function renderBacktest(R){
+  const o = R.overall;
+  const M = [["full","Full model"],["baseline","No adjustments"],["naive","Season average"]];
+  if (o.calibrated) M.unshift(["calibrated", `Full model + calibration (used by the app)`]);
+  const best = k => Math.min(...M.map(([m])=>o[m][k]));
+  const cell = (m,k,d) => { const v=o[m][k]; return `<td class="num ${v===best(k)?"edge-pos":""}">${v.toFixed(d)}</td>`; };
+  const fullBetter = o.full.brier < o.baseline.brier;
+  let h = `<div class="panel tablewrap"><b>Which model predicts best?</b> <span class="tiny muted">Lower is better on all three. Best in green.</span>
+    <table style="margin-top:8px"><thead><tr><th>Model</th><th class="num">Predictions</th><th class="num" title="Average miss on the projected stat">Avg miss (MAE)</th><th class="num" title="Squared error of over/under probability. 0.25 = coin flip">Brier</th><th class="num">Log loss</th></tr></thead><tbody>` +
+    M.map(([m,l])=>`<tr><td>${l}</td><td class="num">${o[m].n.toLocaleString()}</td>${cell(m,"mae",2)}${cell(m,"brier",4)}${cell(m,"logloss",4)}</tr>`).join("") +
+    `</tbody></table><p class="tiny" style="margin-bottom:0">${fullBetter
+      ? "The adjustments improve the probabilities over the plain recency model."
+      : "<b>The adjustments are not helping on past games.</b> Consider setting Model weight lower and leaning on the book prices."}
+      A Brier score near 0.25 means the over/under call is close to a coin flip at these stand-in lines. That's expected, because lines sit near the average by design.</p></div>`;
+  const calTable = (name, title) => `<div class="panel tablewrap"><b>${title}</b> <span class="tiny muted">— when it said X%, how often did that side hit?</span>
+    <table style="margin-top:8px"><thead><tr><th>Predicted</th><th class="num">Predictions</th><th class="num">Avg predicted</th><th class="num">Actual</th><th class="num">Gap</th></tr></thead><tbody>` +
+    o[name].calibration.map(c => { const gap = c.n ? (c.actual - c.pred) : null;
+      return `<tr><td>${Math.round(c.lo*100)}–${Math.round(c.hi*100)}%</td><td class="num">${c.n.toLocaleString()}</td><td class="num">${pct(c.pred)}</td><td class="num">${pct(c.actual)}</td>
+      <td class="num ${gap==null?"":Math.abs(gap)<0.01?"edge-pos":"edge-neg"}">${gap==null?"—":(gap>0?"+":"")+(gap*100).toFixed(1)}</td></tr>`; }).join("") +
+    `</tbody></table></div>`;
+  h += calTable("full", "Calibration before correction");
+  h += `<p class="tiny muted">A negative gap means the model was overconfident: its "65%" calls hit less than 65% of the time. That's exactly the kind of error that makes a pick look like it beats the break-even when it doesn't.` +
+    (R.calibration_slope ? ` The backtest fitted a correction slope of <b>${R.calibration_slope.toFixed(2)}</b>, which pulls the model's probabilities toward 50%. The board applies it automatically.` : "") + `</p>`;
+  if (o.calibrated) h += calTable("calibrated", "Calibration after correction");
+  h += `<div class="panel tablewrap"><b>By stat</b><table style="margin-top:8px"><thead><tr><th>Stat</th><th class="num">Predictions</th><th class="num">MAE full / base / naive</th><th class="num">Brier full / base / naive</th></tr></thead><tbody>` +
+    Object.values(R.by_market).map(b => `<tr><td>${esc(b.label)}</td><td class="num">${b.full.n.toLocaleString()}</td>
+      <td class="num">${b.full.mae.toFixed(2)} / ${b.baseline.mae.toFixed(2)} / ${b.naive.mae.toFixed(2)}</td>
+      <td class="num">${b.full.brier.toFixed(4)} / ${b.baseline.brier.toFixed(4)} / ${b.naive.brier.toFixed(4)}</td></tr>`).join("") +
+    `</tbody></table></div>`;
+  $("#btresults").innerHTML = h;
+}
+$("#btrun").onclick = async () => { await api("/api/backtest/run", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"}); loadBacktest(); };
+document.addEventListener("click", async ev => {
+  const t = ev.target;
+  if (t.dataset.goto){ ev.preventDefault(); showTab(t.dataset.goto); }
+  if (t.id==="demolink"){ ev.preventDefault(); loadBoard("demo"); }
+  if (t.dataset.track){
+    if (BOARD.demo){ $("#status").textContent = "Demo picks can't be tracked."; return; }
+    const r = BOARD.rows.find(x=>rowKey(x)===t.dataset.track); if (r) await trackRows([r]);
+  }
+  const el = t.closest ? t.closest("[data-pick],[data-chip],[data-unslip],[data-etype],[data-userec]") : null;
+  if (el && el.dataset.pick) toggleSlip(el.dataset.pick, el.dataset.side);
+  if (el && el.dataset.chip !== undefined){ PK_STAT = el.dataset.chip; renderPicks(); }
+  if (el && el.dataset.unslip){ SLIP = SLIP.filter(s => s.key !== el.dataset.unslip); SLIP_TYPE = null; renderPicks(); }
+  if (el && el.dataset.etype){ SLIP_TYPE = el.dataset.etype; renderSlip(); }
+  if (el && el.dataset.userec){
+    const rec = REC_CACHE && REC_CACHE.picked[+el.dataset.userec];
+    if (rec){ SLIP = rec.legs.map(l => ({key: rowKey(l), side: l.side})); SLIP_TYPE = rec.k; renderPicks(); }
+  }
+  if (t.id === "slipclear"){ SLIP = []; SLIP_TYPE = null; renderPicks(); }
+  if (t.id === "sliptrack"){
+    if (BOARD.demo){ $("#status").textContent = "Demo picks can't be tracked."; return; }
+    const rows = SLIP.map(s => findRow(s.key)).filter(Boolean);
+    await trackRows(rows, SLIP.map(s => s.side));
+  }
+  if (t.id === "pkforce") loadBoard("force");
+  if (t.dataset.del){ await api("/api/picks/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:t.dataset.del})}); loadPicks(); }
+  if (t.dataset.sort){ const k=t.dataset.sort; sortDir = sortKey===k ? -sortDir : -1; sortKey=k; renderBoard(); }
+});
+document.addEventListener("change", ev => {
+  const t = ev.target;
+  if (t.dataset.sel){ t.checked ? selected.add(t.dataset.sel) : selected.delete(t.dataset.sel); renderBuilder(); }
+  if (t.dataset.line){ const v=parseFloat(t.value);
+    if (isNaN(v)) delete overrides[t.dataset.line]; else overrides[t.dataset.line]=v;
+    store.set("overrides", overrides); renderBoard(); }
+  if (t.dataset.pay){ PAYOUTS[t.dataset.pay].pay[+t.dataset.i] = parseFloat(t.value)||0; store.set("payouts", PAYOUTS); renderPayouts(); renderBoard(); }
+  if (t.closest && t.closest("#mkts") || t.id==="dfs") updateCost();
+  if (["brAmount","brKelly","brCap"].includes(t.id)){
+    store.set("bankroll", {amount: +$("#brAmount").value||0, kelly: clamp(+$("#brKelly").value||0,0,1), cap: clamp(+$("#brCap").value||0,0,10)});
+    renderBuilder && BOARD && renderBuilder(); }
+});
+["#wm","#onlyedge","#mfilter"].forEach(s => $(s).addEventListener("input", renderBoard));
+$("#q").addEventListener("input", renderBoard);
+$("#pkq").addEventListener("input", renderPicks);
+$("#pkonly").addEventListener("input", renderPicks);
+$("#wm").addEventListener("input", renderPicks);
+$("#entry").addEventListener("change", () => { store.set("entry", $("#entry").value); renderBoard(); });
+$("#refresh").onclick = () => loadBoard();
+$("#force").onclick = () => loadBoard("force");
+$("#bclear").onclick = () => { selected.clear(); renderBoard(); };
+$("#btrack").onclick = async () => {
+  if (BOARD.demo){ $("#status").textContent = "Demo picks can't be tracked."; return; }
+  const rows = [...selected].map(k=>BOARD.rows.find(x=>rowKey(x)===k)).filter(Boolean);
+  await trackRows(rows); selected.clear(); renderBoard(); };
+$("#savekey").onclick = async () => {
+  const k = $("#apikey").value.trim(); if (!k) return;
+  await api("/api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({api_key:k})});
+  $("#apikey").value = ""; await loadConfig(); $("#status").textContent = "Key saved."; };
+$("#savecfg").onclick = async () => {
+  await api("/api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    markets: $$("#mkts input:checked").map(i=>i.value), include_dfs: $("#dfs").checked, hours_ahead: +$("#hours").value})});
+  await loadConfig(); $("#status").textContent = "Settings saved. Click Pull new lines."; };
+$("#resetpay").onclick = () => { PAYOUTS = JSON.parse(JSON.stringify(DEFAULT_PAYOUTS)); store.set("payouts", PAYOUTS); fillEntrySelect(); renderPayouts(); renderBoard(); };
+
+(async () => {
+  fillEntrySelect(); renderPayouts();
+  { const b = bankroll(); $("#brAmount").value=b.amount; $("#brKelly").value=b.kelly; $("#brCap").value=b.cap; }
+  try { await loadConfig(); } catch(e){ $("#status").textContent = "Can't reach the local server."; return; }
+  try { const s = await api("/api/backtest"); CAL_SLOPE = s.results && s.results.calibration_slope || null; } catch {}
+  if (CFG.has_key) loadBoard(); else loadBoard("demo");
+})();
+</script>
+</body>
+</html>

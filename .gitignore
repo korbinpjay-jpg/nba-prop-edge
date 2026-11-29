@@ -1,0 +1,4 @@
+# Your API key, picks and caches live here. Never upload it.
+data/
+__pycache__/
+.claude/
